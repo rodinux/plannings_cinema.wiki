@@ -128,6 +128,7 @@ Si tout va bien vous devriez pouvoir ensuite l'ouvrir dans votre navigateur à c
 
 * [suite](../wiki/Les-Permissions)
 
+
 ## Installation:
 
 * To configure the application, you can clone it, run
@@ -176,6 +177,8 @@ production:
 
 # is it visible this second time ??
 ```
+
+## Database
 
 * It is possible you want to change the database, (I personnally use postgresql), if you want to use it without postgesql and without creating first a database, it is very easy. You need to make few changes, in the file config/database.yml, replace all by :
 
