@@ -1,4 +1,4 @@
-  
+
 * A l'issue d'une formation de développement web avec [Simplonve](https://simplon.co/le-cheylard/), j'ai commencé à développer cette application en Ruby on Rails.
 Je me suis inspiré au départ d'un tutoriel pour créer un simple agenda sur Ghitub [Building a basic calendar](https://richonrails.com/articles/building-a-basic-calendar-in-ruby-on-rails).
 Puis l'application n'a pas cessé d'évoluer.
@@ -15,7 +15,7 @@ Puis l'application n'a pas cessé d'évoluer.
 
 * [suite](../wiki/Installer-Rails)
 
-## About 
+## About
 
 * After a web developer's formation with [Simplonve](http://www.simplonve.co/), I started to develop this application on Ruby on Rails. I've been inspired by a basic Calendar on Ghitub [Building a basic calendar](https://richonrails.com/articles/building-a-basic-calendar-in-ruby-on-rails) to begin with and evolved the application from there.
 
@@ -28,4 +28,4 @@ Puis l'application n'a pas cessé d'évoluer.
 * The application is linked with the site of the association on Wordpress. We built an extension for it which permits to import the data of the new picture's titles and descriptions on the application with one click. You can find the source of this extension on Ghitub [ecranvillage-api](https://github.com/RavanH/ecranvillage-api). Then, when the shows are edited on the application, from the site on Wordpress, you just have to put a shortcode [seances film_id ="XX"] where the value XX is the id of the picture in the application, also the id of the page edited in the site. This will automate the view of the shows related edited on the application on the page using a RESTfull API to post from a .json file the informations.This is very useful to edit only once the titles and the shows syncing them and avoid making errors between the two sources of information.
 
 * I will detail the building of this application on this wiki, so you will know everything about it, how it works, the qualities and defects. Feel free after to adapt this project if you need it, you can fork it.
-* [next step](../wiki/Installer-Rails)  
+* [next step](../wiki/Installer-Rails)

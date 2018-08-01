@@ -4,15 +4,15 @@ On se connecte avec son email et son mot de passe après s'être enregistrer.
 
 Il va vous falloir un compte admin pour accéder à toutes les onglets, sinon, par défaut on s'enregistre en simple visiteur et on a accès à rien de nouveau.
 
-Pour cela, allez dans le fichier 
+Pour cela, allez dans le fichier
 
 app/views/users/_form.html.erb et vers la ligne 48 :
 
 ```ruby
 [...]
    <% if can? :manage, User %>
-   <div class="field">       
-    <%= f.label :role, :value => 'Permissions' %><br>    
+   <div class="field">
+    <%= f.label :role, :value => 'Permissions' %><br>
     <%= f.select :role, User::ROLES %>
   </div>
 <% end %>
@@ -21,24 +21,24 @@ app/views/users/_form.html.erb et vers la ligne 48 :
 
 Effacez les lignes avec 'if' et 'end' et remplacez le bloc par :
 
-```ruby   
-   <div class="field">       
-    <%= f.label :role, :value => 'Permissions' %><br>    
+```ruby
+   <div class="field">
+    <%= f.label :role, :value => 'Permissions' %><br>
     <%= f.select :role, User::ROLES %>
   </div>
 ```
 
-ces lignes que l'on enlève sont les autorisations gérées par cancancan, les permissions sont éditées dans 
+ces lignes que l'on enlève sont les autorisations gérées par cancancan, les permissions sont éditées dans
 
 app/models/ability.rb
 
 ```ruby
 class Ability
   include CanCan::Ability
- 
+
   def initialize(user)
     # Define abilities for the passed in user here. For example:
-    
+
     user ||= User.new # guest user (not logged in)
 
     if user.role == "manager"
@@ -46,18 +46,18 @@ class Ability
        can :update, User
        can :update, Seance
        cannot :update, Village
-       cannot :destroy, User 
+       cannot :destroy, User
        cannot :destroy, Seance
-    end 
-       
-    if user.role == "admin"        
-       can :update, :all 
-       can :destroy, :all 
+    end
+
+    if user.role == "admin"
+       can :update, :all
+       can :destroy, :all
        can :manage, :all
-       can :import, :all      
+       can :import, :all
        can :rails_admin
-       can :dashboard 
-    end   
+       can :dashboard
+    end
     #
     # The first argument to `can` is the action you are giving the user
     # permission to do.
@@ -75,18 +75,18 @@ class Ability
     #   can :update, Article, :published => true
     #
     # See the wiki for details:
-    # https://github.com/CanCanCommunity/cancancan/wiki/Defining-Abilities    
+    # https://github.com/CanCanCommunity/cancancan/wiki/Defining-Abilities
   end
 end
 ```
 
 * Le role 'guest' n'a droit de voir que ce que le public voit
- 
+
 * le role 'manager' est pour les bénévoles, ils ne peuvent qu'éditer leur nom dans les champs projection, caisse, commentaires, le nombre d'entrées d'une séance et éditer leur utilisateur, mot de passe, telephone, nom, prénom, email (sauf leur role).
 
 * le role admin à accès à tout
 
-Donc en enlevant ces lignes, vous pourrez en vous enregistrant vous choisir un role 'admin', puis vous remettez ensuite les balises enlevées précedement. 
+Donc en enlevant ces lignes, vous pourrez en vous enregistrant vous choisir un role 'admin', puis vous remettez ensuite les balises enlevées précedement.
 
 J'ai choisi de donner les privilèges après que les utilisateurs soient inscrits, ils me préviennent et je leur donne le role de 'manager' ou 'admin' en les éditants.
 
@@ -108,7 +108,7 @@ J'ai choisi de donner les privilèges après que les utilisateurs soient inscrit
 
 # Vues pour manager (bénévole):
 
-### Calendrier des bénévoles (pour la projection et/ou la caisse) avec possibilité d'éditer la séance en cliquant dessus. 
+### Calendrier des bénévoles (pour la projection et/ou la caisse) avec possibilité d'éditer la séance en cliquant dessus.
 
 ![calendrier](http://ahp.li/80a9e3dd9bb89d50d08c.png)
 
@@ -128,7 +128,7 @@ J'ai choisi de donner les privilèges après que les utilisateurs soient inscrit
 
 ![Séances passées](http://ahp.li/d7efc8f30b5e8fe3656f.png)
 
-### Édition d'une séance et de ses entrées.  
+### Édition d'une séance et de ses entrées.
 
 ![édition séance bénévole](http://ahp.li/1f83fdbdba12b841d0de.png)
 
@@ -182,11 +182,11 @@ J'ai choisi de donner les privilèges après que les utilisateurs soient inscrit
 
 ![Films](http://ahp.li/444551e7904ba9ba6f44.png)
 
-### De la page Films en administrateur, on a tous les boutons pour créer un lieu, un film ou une séance et le bouton 'Importer les nouveaux films' qui va automatiquement importer les nouveaux films à partir d'un fichier .json depuis le site d’Écran Village. 
+### De la page Films en administrateur, on a tous les boutons pour créer un lieu, un film ou une séance et le bouton 'Importer les nouveaux films' qui va automatiquement importer les nouveaux films à partir d'un fichier .json depuis le site d’Écran Village.
 
 ![Films et boutons](http://ahp.li/06739b5070d143557504.png)
 
-### Édition d'un film. 
+### Édition d'un film.
 
 ![édition Films](http://ahp.li/2e47e73be9ed54602b40.png)
 
