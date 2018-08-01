@@ -7,14 +7,14 @@ Pour vérifier ouvrez un terminal et tapez :
 
 ```bash
 $ ruby -v
-``` 
-Si la console retourne 
+```
+Si la console retourne
 
 ```bash
 $ ruby X.X.XpXXXX (2015-02-26 revision 49769) [x86_64-linux]
 
-``` 
-où X est un chiffre entre 1 et 9, alors Ruby est déjà installé sur votre ordinateur. Il faut donc le désinstaller avant de pouvoir installer RVM. Dans ce cas faîtes un 
+```
+où X est un chiffre entre 1 et 9, alors Ruby est déjà installé sur votre ordinateur. Il faut donc le désinstaller avant de pouvoir installer RVM. Dans ce cas faîtes un
 
 ```bash
 $ sudo apt-get purge ruby
@@ -85,25 +85,22 @@ $ rvm list known
 ruby-head
 ```
 
-Pour ce projet j' utilise la version 2.3.0, donc :
+Pour ce projet j' utilise la actuellement version 2.4.1 (à vérifier dans le fichier Gemfile, car je met à jour depuis le début ou j'ai commencé à développer cette application, ruby 2.2.0 au tout début), donc :
 
 ```bash
-$ rvm install 2.3.0
+$ rvm install 2.4.1
 ```
 
-Mais attention, si vous voulez déployer l'application sur Heroku, vous devrez utiliser une autre version (j'ai du faire cela pour des dépendances dans heroku, celle des executables de wicked_pdf qui pour heroku utilise une gem (librairie) 'wicked_pdf_heroku'. Du coup sur heroku, j'utilise ruby 2.2.0.
-Vous pouvez avoir plusieurs versions de ruby avec rvm.
-Pour passer sur une autre version dans un projet :
+Pour passer sur une version dans un projet par exemple :
 
 ```bash
-$ rvm use 2.2.0
+$ rvm use 2.4.1
 ```
 
-par exemple.
 Pour choisir par défaut une version :
 
 ```bash
-$ rvm use 2.3.0 --default
+$ rvm use 2.4.1 --default
 ```
 
 Sinon, pour lister :
@@ -118,7 +115,7 @@ ruby-2.0.0-p643 [ x86_64 ]
    ruby-2.2.1 [ x86_64 ]
    ruby-2.2.2 [ x86_64 ]
    ruby-2.2.4 [ x86_64 ]
-=* ruby-2.3.0 [ x86_64 ]
+=* ruby-2.4.1 [ x86_64 ]
    ruby-2.3.1 [ x86_64 ]
 
 # => - current
@@ -127,7 +124,7 @@ ruby-2.0.0-p643 [ x86_64 ]
 ```
 
 # Installer Node.js
-Vous allez avoir besoin de node.js aussi. 
+Vous allez avoir besoin de node.js aussi.
 
 ```bash
 $ sudo apt-get install nodejs
@@ -169,19 +166,18 @@ vous aurez la dernière version stable avec cette commande.
 
 Ensuite, vous pourrez forker l'application, ou la cloner...il vous faut avoir git installé et prêt à l'emploi aussi pour cela.
 
-* Pour utiliser ruby 2.2.1, n'oubliez pas de faire ceci une fois en console sur le project :
+* Pour utiliser ruby 2.4.1, n'oubliez pas de faire ceci une fois en console sur le project :
 
 ```bash
 $ cd plannings_ecranvillage
-$ rvm use 2.2.1
+$ rvm use 2.4.1
 $ gem install rails
 ```
-
 
 * [suite](../wiki/Mise-en-place-de-lapplication)
 
 ## Installation Ruby on Rails with rvm and dependencies :
-* Ruby version : ruby 2.2.1
+* Ruby version : ruby 2.4.1
 
 * You need to install ruby and ruby on rails or rvm is a better solution.
 To get rvm add some dependencies (on a GNU/linux OS):
@@ -217,10 +213,10 @@ Verify if Ruby is founded by the console :
 $ type rvm
 ```
 
-* To get ruby 2.3.0 :
+* To get ruby 2.4.1 :
 
 ```bash
-$ rvm install 2.3.0
+$ rvm install 2.4.1
 ```
 
 * Then to get rails only add this on your bash (this will install a newest stable version of rails, for this project you need another version, see later) :
@@ -228,7 +224,7 @@ $ rvm install 2.3.0
 ```bash
 $ gem install rails
 ```
- and 
+ and
 
 ```bash
 $ sudo apt-get install libpq-dev
@@ -236,11 +232,11 @@ $ sudo apt-get install libpq-dev
 
 * Now you're ready to fork the project if you want, you will need to install and configure git before.
 
-* To use ruby 2.3.0, don't forget doing this with this project :
+* To use ruby 2.4.1, don't forget doing this with this project :
 
 ```bash
 $ cd plannings_ecranvillage
-$ rvm use 2.3.0
+$ rvm use 2.4.1
 $ gem install rails
 ```
 

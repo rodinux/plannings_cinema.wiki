@@ -1,5 +1,5 @@
   
-* A l'issue d'une formation de développement web avec [Simplonve](http://www.simplonve.co/), j'ai commencé à développer cette application en Ruby on Rails.
+* A l'issue d'une formation de développement web avec [Simplonve](https://simplon.co/le-cheylard/), j'ai commencé à développer cette application en Ruby on Rails.
 Je me suis inspiré au départ d'un tutoriel pour créer un simple agenda sur Ghitub [Building a basic calendar](https://richonrails.com/articles/building-a-basic-calendar-in-ruby-on-rails).
 Puis l'application n'a pas cessé d'évoluer.
 
