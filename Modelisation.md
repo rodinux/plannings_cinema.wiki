@@ -102,6 +102,8 @@ Une association aussi est créée entres les tables Classifications et Film avec
 
 Ceci grâce aux modèles :
 
+
+
 ## models/seance.rb
 
 ```ruby
@@ -264,6 +266,39 @@ end
 
 Ici on remarque juste le lien avec les seances et avec les films à travers elles avec la méthode **:through**.
 
+## models/user.rb
+
+```ruby
+class User < ApplicationRecord
+  authenticates_with_sorcery!
+
+   before_create :setup_default_role_for_new_users
+
+  ROLES = %w[guest manager admin]
+
+  validates :password, length: { minimum: 5 }, if: -> { new_record? || changes["password"] }
+  validates :password, confirmation: true, if: -> { new_record? || changes["password"] }
+  validates :password_confirmation, presence: true, if: -> { new_record? || changes["password"] }
+  validates :email, uniqueness: true
+  validates :prenom, uniqueness: true
+
+ def self.users_alphabet
+     users_alphabet = User.order(prenom: :asc)
+ end
+
+ private
+
+   def setup_default_role_for_new_users
+     if self.role.blank?
+       self.role = "guest"
+     end
+   end
+end
+```
+La classe User pour les utilisateur est créée au départ avec la gem **Sorcery** qui permet l'authentification sécurisée.
+La condition **before_create :setup_default_role_for_new_users** permet de donner aux inscrits un role **guest** (invité) lors de l'inscription.
+
+
 ## models/ability.rb
 
 ```ruby
@@ -300,7 +335,77 @@ end
 
 ```
 
-Ici ce fichier est là pour les permissions suivant les roles des utilisateurs. Le rôle manager, celui des bénévoles pour les projections et la caisse des séances, peut modifier une séance pour s'inscrire et modifier les utilisateurs. En réalité dans les vues, il ne pourra éditer que la projection ou la caisse pour les séances et il ne pourra modifier que son utilisateur (lui-même).
+Ici ce fichier est là pour les permissions suivant les roles des utilisateurs gérer grâces à la gem **Cancancan**. Le rôle manager, celui des bénévoles pour les projections et la caisse des séances, peut modifier une séance pour s'inscrire et modifier les utilisateurs. En réalité dans les vues, il ne pourra éditer que la projection ou la caisse pour les séances et il ne pourra modifier que son utilisateur (lui-même).
+
+## models/classification.rb
+
+```ruby
+class Classification < ApplicationRecord
+  has_and_belongs_to_many :films
+  has_many :seances, :through => :films
+end
+```
+les classifications liées aux films et aux séances à travers les films. Elles seront liées car la table **classifications** est créée en lien avec la table **classifications_films**.
+
+## models/disponibilite.rb
+
+```ruby
+class Disponibilite < ApplicationRecord
+  validates :start_time, :presence => true
+  validates :end_time, :presence => true
+end
+```
+Les disponibilités utilisent la gem **Simple Calendar**. Les méthodes **:validates** permettent de ne pas avoir d'erreur sql si un utilisateur oublie de rentrer un champ date à remplir dans le formulaire.
+
+## models/calendar.rb
+
+```ruby
+  class Calendar < Struct.new(:view, :date, :callback)
+
+  def table(lieu)
+    content_tag :table, class: "calendar table table-bordered table-striped table-responsive table-croped" do
+      header + week_rows
+    end
+  end
+
+  HEADER = %w[Mercredi Jeudi Vendredi Samedi Dimanche Lundi Mardi]
+  START_DAY = :wednesday
+
+  def header
+    content_tag :thead do
+      HEADER.map { |day| content_tag :th, day }.join.html_safe
+    end
+  end
+
+  def weeks
+    first = date.beginning_of_week(START_DAY)
+    last = date.end_of_week(START_DAY)
+    (first..last).to_a.in_groups_of(7)
+  end
+
+  delegate :content_tag, to: :view
+
+  def week_rows
+    weeks.map do |week|
+        content_tag :tr do
+        week.map { |day| day_cell(day) }.join.html_safe
+      end
+    end.join.html_safe
+  end
+
+  def day_cell(day)
+        content_tag :td, view.capture(day, &callback), class: day_classes(day)
+  end
+
+  def day_classes(day)
+    classes = []
+    classes << "today" if day == Date.today
+    classes << "nodate" if day.month != date.month
+    classes.empty? ? nil : classes.join(" ")
+  end
+end
+```
+Ici c'est la structure qui permet d'éditer les calendriers, premier édifice de mon application.
 
 # Controlleurs
 
@@ -346,7 +451,7 @@ before_action :require_login
 end
 ```
 On définit la locale fr pour qu'il prenne en compte les fichiers de traduction en français de certaines extensions.
-Les conditions pour Cancancan sont là pour les permissions et en dessous Sorcery sert à l'authentification, si on a pas les permissions, on est redirigé vers la page de connexion.
+Les conditions pour la gem **Cancancan** sont là pour les permissions et en dessous pour la gem **Sorcery** qui sert à l'authentification, si on a pas les permissions, on est redirigé vers la page de connexion.
 J'ai ajouté la possibilité d'avoir un iframe pour intégrer le calendrier sur des sites, mais isolé dans une page à cet effet.
 
 ##controllers/films_controller.rb
@@ -673,3 +778,397 @@ Dans la page **create** on voit la méthode qui lie les tables de données avec 
 
 Très pratique, c'est la magie de Rails !
 
+## controllers/villages_controller.rb
+
+```ruby
+class VillagesController < ApplicationController
+
+  skip_before_action :require_login, only: [:index, :show ]
+  before_action :set_village, only: [:show, :edit, :update, :destroy]
+
+  # GET /villages
+  # GET /villages.json
+  def index
+    @villages = Village.all
+  end
+
+  # GET /villages/1
+  # GET /villages/1.json
+  def show
+  end
+
+  # GET /villages/new
+  def new
+    @village = Village.new
+  end
+
+  # GET /villages/1/edit
+  def edit
+  end
+
+  # POST /villages
+  # POST /villages.json
+  def create
+    @village = Village.new(village_params)
+
+    respond_to do |format|
+      if @village.save
+        format.html { redirect_to @village, notice: 'Le lieu a bien été créé.' }
+      else
+        format.html { render :new }
+      end
+    end
+  end
+
+  # PATCH/PUT /villages/1
+  # PATCH/PUT /villages/1.json
+  def update
+    respond_to do |format|
+      if @village.update(village_params)
+        format.html { redirect_to @village, notice: 'La modification est bien prise en compte.' }
+        format.json { render :show, status: :ok, location: @village }
+      else
+        format.html { render :edit }
+        format.json { render json: @village.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /villages/1
+  # DELETE /villages/1.json
+  def destroy
+    @village.destroy
+    respond_to do |format|
+      format.html { redirect_to villages_url, notice: 'Le lieu a bien été supprimé.' }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+    # Use callbacks to share common setup or constraints between actions.
+    def set_village
+      @village = Village.find(params[:id])
+    end
+
+    # Never trust parameters from the scary internet, only allow the white list through.
+    def village_params
+      params.require(:village).permit(:commune, :salle)
+    end
+end
+
+```
+Les lieux sont issus d'un simple CRUD.
+
+## controllers/users.rb
+
+```ruby
+class UsersController < ApplicationController
+
+  skip_before_action :require_login, only: [:index, :new, :create]
+  before_action :set_user, only: [:show, :edit, :update, :destroy]
+
+  # GET /users
+  # GET /users.json
+  def index
+    @users = User.all
+    respond_to do |format|
+        format.pdf do
+        render :pdf => "users.pdf",
+          :layout => "layouts/pdf.html",
+          :disable_javascript => false,
+          show_as_html: params[:debug].present?
+        end
+      format.html
+      end
+  end
+
+  # GET /users/1
+  # GET /users/1.json
+  def show
+  end
+
+  # GET /users/new
+  def new
+    @user = User.new
+  end
+
+  # GET /users/1/edit
+  def edit
+  end
+
+  # POST /users
+  # POST /users.json
+  def create
+    @user = User.new(user_params)
+    if @user.save
+      login(params[:user][:email], params[:user][:password])
+      redirect_to root_path, notice: 'Bienvenue !'
+    else
+      render 'new'
+    end
+  end
+
+  # PATCH/PUT /users/1
+  # PATCH/PUT /users/1.json
+  def update
+    respond_to do |format|
+      if @user.update(user_params)
+        format.html { redirect_to @user, notice: 'L\'utilisateur a bien été modifié.' }
+        format.json { render :show, status: :ok, location: @user }
+      else
+        format.html { render :edit }
+        format.json { render json: @user.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /users/1
+  # DELETE /users/1.json
+  def destroy
+    @user.destroy
+    respond_to do |format|
+      format.html { redirect_to users_url, notice: 'L\'utilisateur a bien été supprimé.' }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+    # Use callbacks to share common setup or constraints between actions.
+    def set_user
+      @user = User.find(params[:id])
+    end
+
+    # Never trust parameters from the scary internet, only allow the white list through.
+    def user_params
+      params.require(:user).permit(:email, :password, :password_confirmation, :nom, :prenom, :telephone, :role)
+    end
+end
+```
+Les utilisateurs, au début le fichier est créer avec la gem **Sorcery**.
+
+## controllers/users_sessions_controller.rb
+
+```ruby
+class UserSessionsController < ApplicationController
+
+    skip_before_action :require_login, except: [:destroy]
+
+    def new
+        @user = User.new
+    end
+
+    def create
+      if @user = login(params[:email], params[:password])
+        if @user.role == "guest"
+          redirect_back_or_to(root_path, notice: 'Connexion réussie !')
+        else
+          redirect_back_or_to(edition_calendrier_path(:lieu => "tous les lieux"), notice: 'Connexion réussie !')
+        end
+      else
+       flash.now[:error] = "Oups! une erreur semble-t-il... veuillez recommencez s'il vous plaît."
+       render action: 'new'
+      end
+  end
+
+    def destroy
+      logout
+      redirect_back_or_to(root_path, notice: 'Déconnecté !')
+    end
+end
+
+```
+Le controlleur de sessions, toujours liés à la gem **Sorcery**, ici on peut noter une condition, si on vient de s'insrire, on est redirigé vers la page de départ correspondant à la page public **calendrier** qui n'est pas une page d'édition, sinon on sera redirigé vers la page **edition_calendrier**.
+
+
+## controllers/classifications_controller.rb
+
+```ruby
+class ClassificationsController < ApplicationController
+
+  before_action :set_classification, only: [:show, :edit, :update, :destroy]
+
+  # GET /classifications
+  # GET /classifications.json
+  def index
+    @classifications = Classification.all
+    @films = Film.all
+    @seances = Seance.all
+  end
+
+  # GET /classifications/1
+  # GET /classifications/1.json
+  def show
+  end
+
+  # GET /classifications/new
+  def new
+    @classification = Classification.new
+  end
+
+  # GET /classifications/1/edit
+  def edit
+  end
+
+  # POST /classifications
+  # POST /classifications.json
+  def create
+    @classification = Classification.new(classification_params)
+
+    respond_to do |format|
+      if @classification.save
+        format.html { redirect_to @classification, notice: 'la classification a bien été créée.' }
+        format.json { render :show, status: :created, location: @classification }
+      else
+        format.html { render :new }
+        format.json { render json: @classification.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # PATCH/PUT /classifications/1
+  # PATCH/PUT /classifications/1.json
+  def update
+    respond_to do |format|
+      if @classification.update(classification_params)
+        format.html { redirect_to @classification, notice: 'la classification a bien été mise à jour.' }
+        format.json { render :show, status: :ok, location: @classification }
+      else
+        format.html { render :edit }
+        format.json { render json: @classification.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /classifications/1
+  # DELETE /classifications/1.json
+  def destroy
+    @classification.destroy
+    respond_to do |format|
+      format.html { redirect_to classifications_url, notice: 'la classification a été supprimée.' }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+    # Use callbacks to share common setup or constraints between actions.
+    def set_classification
+      @classification = Classification.find(params[:id])
+    end
+
+    # Never trust parameters from the scary internet, only allow the white list through.
+    def classification_params
+      params.require(:classification).permit(:nom_classification, :film_id)
+    end
+end
+```
+
+Classifications sert à classer les films par label (Art et Essai, Patrimoine et Répertoire, Recherche et Découvertes, Jeune Public), utile pour les envois au CNC.
+
+## controllers/disponibilites_contoller.rb
+
+```ruby
+class DisponibilitesController < ApplicationController
+  before_action :set_disponibilite, only: [:show, :edit, :update, :destroy]
+
+  # GET /disponibilites
+  # GET /disponibilites.json
+  def index
+    @disponibilites = Disponibilite.all
+    @date = params[:date] ? Date.parse(params[:date]) : Date.today
+  end
+
+  # GET /disponibilites/1
+  # GET /disponibilites/1.json
+  def show
+  end
+
+  # GET /disponibilites/new
+  def new
+    @disponibilite = Disponibilite.new
+  end
+
+  # GET /disponibilites/1/edit
+  def edit
+  end
+
+  # POST /disponibilites
+  # POST /disponibilites.json
+  def create
+    @disponibilite = Disponibilite.new(disponibilite_params)
+
+    respond_to do |format|
+      if @disponibilite.save
+        format.html { redirect_to @disponibilite, notice: 'Disponibilité créée avec succés.' }
+        format.json { render :show, status: :created, location: @disponibilite }
+      else
+        format.html { render :new }
+        format.json { render json: @disponibilite.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # PATCH/PUT /disponibilites/1
+  # PATCH/PUT /disponibilites/1.json
+  def update
+    respond_to do |format|
+      if @disponibilite.update(disponibilite_params)
+        format.html { redirect_to @disponibilite, notice: 'Disponibilité bien mise à jour.' }
+        format.json { render :show, status: :ok, location: @disponibilite }
+      else
+        format.html { render :edit }
+        format.json { render json: @disponibilite.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /disponibilites/1
+  # DELETE /disponibilites/1.json
+  def destroy
+    @disponibilite.destroy
+    respond_to do |format|
+      format.html { redirect_to disponibilites_url, notice: 'Disponibilité bien supprimée.' }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+    # Use callbacks to share common setup or constraints between actions.
+    def set_disponibilite
+      @disponibilite = Disponibilite.find(params[:id])
+    end
+
+    # Never trust parameters from the scary internet, only allow the white list through.
+    def disponibilite_params
+      params.require(:disponibilite).permit(:nom, :start_time, :end_time)
+    end
+end
+
+```
+Disponibilites, sert aux bénévoles et salariés à marquer leurs indisponnibilitées dans un calendrier qui utilise la gem **Simple Calendar**, cet objet a été crééer avec cette gem.
+
+## controllers/iframe_controller.rb
+
+```ruby
+class IframeController < ApplicationController
+   layout "layouts/iframe"
+   skip_before_action :require_login
+   before_action :get_lieu
+   after_action :allow_iframe, only: :calendrier_iframe
+
+  def calendrier_iframe
+      @seances = Seance.all
+      @films = Film.all
+      @villages = Village.all
+      @date = params[:date] ? Date.parse(params[:date]) : Date.today
+  end
+
+  private
+
+    def get_lieu
+      @lieu = params[:lieu]
+    end
+
+end
+```
+Ici ce controlleur me sert juste à éditer une page qui sert de iframe pour avoir une vue de calendrier sur d'autre sites avec un bout de code html.
